@@ -63,6 +63,12 @@ app.use(cors({
 }));
 
 app.use(morgan(isProd ? 'combined' : 'dev'));
+
+// Live quiz. It comes before the body parsers and the general limit because it has its own
+// (a quiz can be larger than 100kb, and a class can share one internet address).
+const liveQuiz = require('./liveQuiz/setup')({ isAllowedOrigin });
+app.use('/api/live-quiz', liveQuiz.limiter, liveQuiz.router);
+
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 app.use(sanitizeInput);
@@ -112,7 +118,8 @@ app.use((err, req, res, next) => {
 });
 
 const httpServer = http.createServer(app);
-initSocket(httpServer);
+const io = initSocket(httpServer);
+liveQuiz.attach(httpServer, { io }).catch((err) => console.error('Live quiz could not start:', err));
 
 httpServer.listen(PORT, () => {
     console.log(`🚀 Server Started on PORT ${PORT}..`);
