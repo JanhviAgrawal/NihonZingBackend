@@ -148,13 +148,6 @@ module.exports = function routes({ M, V, engine, live, files, getUser, allowed, 
     run(async (req) => {
       const z = await M.Quiz.findOne({ _id: req.params.id, status: 'done', practice: true }).lean();
       if (!z) refuse('This quiz is not open for practice.', 404);
-<<<<<<< HEAD
-      const list = z.questions.filter(R.isScored);
-      return {
-        id: String(z._id),
-        title: z.title,
-        questions: await Promise.all(list.map(async (q) => ({ ...q, chat: false, votes: await V.votes(z._id, q) }))),
-=======
       const list = z.questions.filter(R.isScored),
         u = req.quizUser,
         id = String(z._id);
@@ -166,7 +159,6 @@ module.exports = function routes({ M, V, engine, live, files, getUser, allowed, 
         title: z.title,
         live: player ? { ...V.score(z, player, answers), answers: Object.fromEntries(answers.map((a) => [a.stepId, { value: a.value, right: a.right }])) } : null,
         questions: await Promise.all(list.map(async (q) => ({ ...q, chat: false, buildup: [], votes: await V.votes(id, q), counts: await V.counts(id, q.id) }))),
->>>>>>> 0b9f4cc (Quiz Upadets)
       };
     }),
   );
@@ -373,11 +365,7 @@ module.exports = function routes({ M, V, engine, live, files, getUser, allowed, 
             z.questions,
             z.questions.findIndex((q) => q.id === p.stepId),
           ),
-<<<<<<< HEAD
-          text: p.text,
-=======
           text: p.text || (p.sticker ? 'Sent a sticker' : 'Sent a GIF'),
->>>>>>> 0b9f4cc (Quiz Upadets)
         };
       });
   }

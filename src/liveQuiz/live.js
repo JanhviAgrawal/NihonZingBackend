@@ -238,24 +238,13 @@ module.exports = function live({ M, V, engine, getUser, allowed, log }) {
     await mayRead(z, user, stepId);
     return { posts: await V.posts(z._id, stepId) };
   }
-<<<<<<< HEAD
-  async function post(user, { quizId, stepId, text }, host) {
-=======
   // Words are for discussions and the host. After a question, learners reply with a sticker or a GIF from the host's library.
   async function post(user, { quizId, stepId, text, sticker, gif }, host) {
->>>>>>> 0b9f4cc (Quiz Upadets)
     const z = await liveQuiz(quizId),
       id = String(z._id),
       { i } = await mayRead(z, user, stepId);
     if (!host && (await playing(z, user)).muted) throw new engine.Refused('The host has turned off your replies in this quiz.');
     if (i !== z.live.index || z.live.phase === 'build') throw new engine.Refused('This thread is closed.');
-<<<<<<< HEAD
-    const t = typeof text === 'string' ? text.trim().slice(0, 500) : '';
-    if (!t) throw new engine.Refused('Write something first.', 400);
-    const p = await M.Post.create({ quizId: id, stepId, userId: user.id, host, text: t });
-    const by = host ? V.HOST : (await V.people([user.id])).get(user.id),
-      seen = { id: String(p._id), by, text: t, at: +p.at };
-=======
     const words = host || z.questions[i].type === 'discuss';
     const t = words && typeof text === 'string' ? text.trim().slice(0, 500) : '';
     const s = isSticker(sticker) ? sticker : '';
@@ -265,7 +254,6 @@ module.exports = function live({ M, V, engine, getUser, allowed, log }) {
     const p = await M.Post.create({ quizId: id, stepId, userId: user.id, host, text: t, ...(s ? { sticker: s } : {}), ...(media ? { gif: media } : {}) });
     const by = host ? V.HOST : (await V.people([user.id])).get(user.id),
       seen = { id: String(p._id), by, text: t, ...(s ? { sticker: s } : {}), ...(media ? { gif: media } : {}), at: +p.at };
->>>>>>> 0b9f4cc (Quiz Upadets)
     to(z.live.phase === 'answer' ? inside(id, stepId) : room(id), hosts(id)).emit('post', { quizId: id, stepId, post: seen });
     return { post: seen };
   }
@@ -320,10 +308,7 @@ module.exports = function live({ M, V, engine, getUser, allowed, log }) {
     on('sticker', 6, 5000, (x) => sticker(user, x));
     on('thread', 20, 5000, (x) => thread(user, x));
     on('post', 4, 8000, (x) => post(user, x, false));
-<<<<<<< HEAD
-=======
     on('gifs', 10, 10000, async () => ({ gifs: (await M.Gif.find().sort({ star: -1, at: -1 }).limit(200).lean()).map((g) => ({ kind: 'gif', id: String(g._id), name: g.name, folder: g.folder, star: g.star, url: g.url, size: 0 })) }));
->>>>>>> 0b9f4cc (Quiz Upadets)
     on('who', 40, 10000, (x) => who(user, x));
     on('report', 10, 60000, (x) => report(user, x));
     on(
