@@ -72,6 +72,11 @@ const post = new Schema({
   userId: String,
   host: { type: Boolean, default: false },
   text: String,
+<<<<<<< HEAD
+=======
+  sticker: String, // a reply can be a sticker or a GIF instead of words
+  gif: Mixed,
+>>>>>>> 0b9f4cc (Quiz Upadets)
   removed: { type: Boolean, default: false },
   reports: { type: [String], default: [] },
   settled: { type: Boolean, default: false },

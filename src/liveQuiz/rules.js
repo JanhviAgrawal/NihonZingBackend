@@ -24,8 +24,14 @@ const firstPhase = (q) => PHASES.find((p) => q[p] > 0) || 'talk';
 // Where the round goes after this moment, or null when it is over.
 function nextStop(questions, index, phase) {
   const q = questions[index];
+<<<<<<< HEAD
   for (const p of PHASES.slice(PHASES.indexOf(phase) + 1)) if (q[p] > 0) return { index, phase: p, seconds: q[p] };
   const n = questions[index + 1];
+=======
+  const n = questions[index + 1];
+  // After the last step nothing comes next, so there is no build up to it.
+  for (const p of PHASES.slice(PHASES.indexOf(phase) + 1)) if (q[p] > 0 && (n || p !== 'build')) return { index, phase: p, seconds: q[p] };
+>>>>>>> 0b9f4cc (Quiz Upadets)
   if (!n) return null;
   const p = firstPhase(n);
   return { index: index + 1, phase: p, seconds: n[p] || 5 };

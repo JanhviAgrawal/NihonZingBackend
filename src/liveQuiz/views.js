@@ -96,7 +96,11 @@ module.exports = function views({ M, host, photos }) {
         .limit(200)
         .lean(),
       who = await people(list.map((p) => p.userId));
+<<<<<<< HEAD
     return list.reverse().map((p) => ({ id: String(p._id), by: p.host ? HOST : who.get(p.userId), text: p.text, at: +p.at }));
+=======
+    return list.reverse().map((p) => ({ id: String(p._id), by: p.host ? HOST : who.get(p.userId), text: p.text || '', ...(p.sticker ? { sticker: p.sticker } : {}), ...(p.gif ? { gif: p.gif } : {}), at: +p.at }));
+>>>>>>> 0b9f4cc (Quiz Upadets)
   }
   // Right answers so far, out of the questions that count for this learner.
   function score(z, player, answers, done = z.status !== 'live') {
